@@ -11,8 +11,8 @@ DeepSeek Harness（DSH）的本地 Basalt 推理监看插件：底栏药丸常�
 
 ## DSH 兼容性
 
-- 插件已在 **DSH 0.3.0-rc.4** 上验证。`package.json` 声明 `engines.dsh: "^0.3.0-rc.4"`：接受 0.3.0-rc.4 及之后的 0.3.x 版本，不包含尚未验证的 0.4.x。
-- DSH 在安装和 profile 启动时会检查 `engines.dsh`，运行版本不在范围内会直接拒绝加载，避免旧宿主硬跑新插件导致界面异常。升级 DSH 大版本前，请先确认插件已发布对应兼容更新。
+- 插件已在 **DSH 0.3.0-rc.4** 上实机验证。`package.json` 声明 `engines.dsh: ">=0.3.0-rc.4 <0.6.0-0"`：接受 0.3.0-rc.4 起的 0.3.x、0.4.x 与 0.5.x，以提高跨版本安装兼容率；0.6 及以后尚未开放。
+- 0.4.x / 0.5.x 尚未逐版本实机验证，按当前使用的 webServer 路由、`configForms` 设置页与 `ModuleLoader` 前端接口判断兼容；如遇到宿主接口变化请反馈。DSH 在安装和 profile 启动时会检查 `engines.dsh`，低于 0.3.0-rc.4 或高于 0.5.x 的运行版本会被拒绝加载。
 
 ![Basalt Radar 速览卡图例](docs/guide.png)
 
@@ -34,7 +34,7 @@ DeepSeek Harness（DSH）的本地 Basalt 推理监看插件：底栏药丸常�
 
 ## 安装
 
-要求：DSH `^0.3.0-rc.4`、Node.js ≥ 22.19（DSH 桌面端自带 24.x 运行时）、**Basalt-RTX40 v0.3.17+**（完整缓存读数所需）。
+要求：DSH `>=0.3.0-rc.4 <0.6.0-0`、Node.js ≥ 22.19（DSH 桌面端自带 24.x 运行时）、**Basalt-RTX40 v0.3.17+**（完整缓存读数所需）。
 
 ### 从 GitHub 安装（推荐）
 
@@ -157,7 +157,7 @@ npm test
 
 ## English
 
-Basalt Radar is a DeepSeek Harness plugin that watches local Basalt inference servers from the composer. **Requires DSH `^0.3.0-rc.4`** (tested on DSH 0.3.0-rc.4; DSH 0.4.x is not yet validated and is rejected by `engines.dsh`), **Node.js ≥ 22.19**, and **Basalt-RTX40 v0.3.17+ for full cache-capacity and slot readings**. The engine exposes `conversation.cache_mib`, `conversation.cache_slots` and `conversation.disk_mib` in `/metrics`; older engines fall back to partial `engine.conversation_cache_*` data and missing fields show an em dash rather than a fake zero. Install from the DSH Plugins page with the GitHub / URL `https://github.com/xuanyuanyixing/dsh-basalt-radar`, or run `dsh plugin --profile desktop add github:xuanyuanyixing/dsh-basalt-radar`; the plugin ships plain JavaScript and has no build step to approve. A compact dock pill shows engine state and Decode speed; hover or pin it to open a 260px card with Decode / Prefill speeds, slot tabs with focused KV and context readings, RAM / SSD conversation-cache usage, and cumulative SSD write / restore / eviction records. Multiple servers (for example one model per port) can be configured on a usability-first "Monitored services" settings page: a sticky save bar, service cards with active badge and "Set current", explicit API-key modify / show / clear, per-row connection tests, folded env-var fallback, poll presets with blocking validation, remove confirmation with undo toast, and double-theme semantic tokens. The pill stays one compact control with a small target cycler and stays in sync with the settings page. The host probes every `/health` in parallel and fetches the rich endpoints only for the selected target; pinning a target to an offline server shows it offline instead of silently switching. Pinning enables in-window drag with saved position and double-click reset. The card is currently limited to the DSH window; out-of-window always-on-top floating requires host support or a separate companion window. See [docs/DETAIL.md](docs/DETAIL.md) for details.
+Basalt Radar is a DeepSeek Harness plugin that watches local Basalt inference servers from the composer. **Supports DSH `>=0.3.0-rc.4 <0.6.0-0`** (tested on DSH 0.3.0-rc.4; 0.4.x and 0.5.x are accepted for compatibility but not individually validated; 0.6+ is rejected by `engines.dsh`), **Node.js ≥ 22.19**, and **Basalt-RTX40 v0.3.17+ for full cache-capacity and slot readings**. The engine exposes `conversation.cache_mib`, `conversation.cache_slots` and `conversation.disk_mib` in `/metrics`; older engines fall back to partial `engine.conversation_cache_*` data and missing fields show an em dash rather than a fake zero. Install from the DSH Plugins page with the GitHub / URL `https://github.com/xuanyuanyixing/dsh-basalt-radar`, or run `dsh plugin --profile desktop add github:xuanyuanyixing/dsh-basalt-radar`; the plugin ships plain JavaScript and has no build step to approve. A compact dock pill shows engine state and Decode speed; hover or pin it to open a 260px card with Decode / Prefill speeds, slot tabs with focused KV and context readings, RAM / SSD conversation-cache usage, and cumulative SSD write / restore / eviction records. Multiple servers (for example one model per port) can be configured on a usability-first "Monitored services" settings page: a sticky save bar, service cards with active badge and "Set current", explicit API-key modify / show / clear, per-row connection tests, folded env-var fallback, poll presets with blocking validation, remove confirmation with undo toast, and double-theme semantic tokens. The pill stays one compact control with a small target cycler and stays in sync with the settings page. The host probes every `/health` in parallel and fetches the rich endpoints only for the selected target; pinning a target to an offline server shows it offline instead of silently switching. Pinning enables in-window drag with saved position and double-click reset. The card is currently limited to the DSH window; out-of-window always-on-top floating requires host support or a separate companion window. See [docs/DETAIL.md](docs/DETAIL.md) for details.
 
 ## License
 
