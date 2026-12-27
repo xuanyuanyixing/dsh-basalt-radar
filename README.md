@@ -4,6 +4,11 @@
 
 DeepSeek Harness（DSH）的本地 Basalt 推理监看插件：底栏药丸常驻显示状态与 Decode 速度，悬停或钉住展开 260px 速览卡，把双速、槽位、KV / 上下文、内存热层与 SSD 会话缓存放在一个视野里。支持配置多个 Basalt 服务（不同模型各占一个端口时逐条添加），药丸保持单枚并带小切换钮，设置页为「监测服务设置」易用性表单。
 
+## 引擎要求
+
+- **Basalt-RTX40 v0.3.17 或更新版本**（推荐，完整功能所需）：内存热层的容量 / 条数与 SSD 磁盘层的容量来自新版引擎在 `/metrics` 中暴露的 `conversation.cache_mib`、`conversation.cache_slots`、`conversation.disk_mib`；磁盘层占用、预算与文件数读取 `conversation.disk_budget`、`disk_counted`、`disk_files` 等字段。其中 `cache_mib`、`cache_slots`、`disk_mib` 是 **v0.3.17 才新增暴露的字段**，更早的引擎拿不到完整读数，对应位置显示「—」。
+- **旧版兼容**：仍识别 v0.3.12 等旧引擎的 `engine.conversation_cache_mib / engine.conversation_cache_slots`，可回退显示部分缓存数据，缺失字段严格显示「—」、不伪造 0。要完整看到热层与磁盘层，请升级到 **Basalt-RTX40 v0.3.17+**。
+
 ![Basalt Radar 速览卡图例](docs/guide.png)
 
 > 图中模型名与数值均为示例数据，用来指引如何读卡，不代表你的部署配置。干净样张见 [docs/screenshot.png](docs/screenshot.png)，设置页示意如下。
@@ -24,7 +29,7 @@ DeepSeek Harness（DSH）的本地 Basalt 推理监看插件：底栏药丸常�
 
 ## 安装
 
-要求：DSH 桌面端（profile 自带 `@deepseek-ai/dsh-host-webserver` 与 `@deepseek-ai/dsh-client-ui-conversation`）、Node.js ≥ 22.19。
+要求：DSH 桌面端（profile 自带 `@deepseek-ai/dsh-host-webserver` 与 `@deepseek-ai/dsh-client-ui-conversation`）、Node.js ≥ 22.19、**Basalt-RTX40 v0.3.17+**（完整缓存读数所需）。
 
 1. 克隆或复制插件目录到 `~/.dsh/plugins/dsh-basalt-radar`。
 2. 在 DSH profile（如 `~/.dsh/profiles/desktop/package.json`）中登记链接依赖并加入 bundle 列表：
@@ -128,7 +133,7 @@ npm test
 
 ## English
 
-Basalt Radar is a DeepSeek Harness plugin that watches local Basalt inference servers from the composer. A compact dock pill shows engine state and Decode speed; hover or pin it to open a 260px card with Decode / Prefill speeds, slot tabs with focused KV and context readings, RAM / SSD conversation-cache usage, and cumulative SSD write / restore / eviction records. Multiple servers (for example one model per port) can be configured on a usability-first "Monitored services" settings page: a sticky save bar, service cards with active badge and "Set current", explicit API-key modify / show / clear, per-row connection tests, folded env-var fallback, poll presets with blocking validation, remove confirmation with undo toast, and double-theme semantic tokens. The pill stays one compact control with a small target cycler and stays in sync with the settings page. The host probes every `/health` in parallel and fetches the rich endpoints only for the selected target; pinning a target to an offline server shows it offline instead of silently switching. Pinning enables in-window drag with saved position and double-click reset. The card is currently limited to the DSH window; out-of-window always-on-top floating requires host support or a separate companion window. See [docs/DETAIL.md](docs/DETAIL.md) for details.
+Basalt Radar is a DeepSeek Harness plugin that watches local Basalt inference servers from the composer. **Full cache-capacity and slot readings require Basalt-RTX40 v0.3.17+**, which exposes `conversation.cache_mib`, `conversation.cache_slots` and `conversation.disk_mib` in `/metrics`; older engines fall back to partial `engine.conversation_cache_*` data and missing fields show an em dash rather than a fake zero. A compact dock pill shows engine state and Decode speed; hover or pin it to open a 260px card with Decode / Prefill speeds, slot tabs with focused KV and context readings, RAM / SSD conversation-cache usage, and cumulative SSD write / restore / eviction records. Multiple servers (for example one model per port) can be configured on a usability-first "Monitored services" settings page: a sticky save bar, service cards with active badge and "Set current", explicit API-key modify / show / clear, per-row connection tests, folded env-var fallback, poll presets with blocking validation, remove confirmation with undo toast, and double-theme semantic tokens. The pill stays one compact control with a small target cycler and stays in sync with the settings page. The host probes every `/health` in parallel and fetches the rich endpoints only for the selected target; pinning a target to an offline server shows it offline instead of silently switching. Pinning enables in-window drag with saved position and double-click reset. The card is currently limited to the DSH window; out-of-window always-on-top floating requires host support or a separate companion window. See [docs/DETAIL.md](docs/DETAIL.md) for details.
 
 ## License
 

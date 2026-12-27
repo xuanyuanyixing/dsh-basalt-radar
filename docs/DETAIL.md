@@ -57,7 +57,7 @@ Basalt Radar（`dsh-basalt-radar`）是 DeepSeek Harness（DSH）的会话区监
 - 当前目标：请求带 `?target=<id 或 name>` 时固定该目标；不带时跟随第一个 `/health` 应答的目标。手动固定但该目标不可达时，返回该目标的离线快照（`selectedReason: "pinned"`），不会静默改看别的在线目标。全部离线时回退到最近一次在线（或列表第一个）目标。
 - 响应 meta 附带 `targets: [{ id, name, url, alive, keySource, keyHint, apiKeyEnv, model }]` 供设置页状态芯与药丸切换使用；不包含任何完整密钥。
 - 四个富端点在当前目标上用 `Promise.allSettled` 独立容错，任一失败只让对应字段为 `null`，界面显示「—」。
-- 适配 Basalt-RTX40 v0.3.17 的 `conversation.cache_mib / cache_slots / disk_mib`（兼容旧版 `engine.conversation_cache_*`）；v0.3.12 实测快照裁剪为回归夹具保留在 `test/fixtures/`。
+- **完整功能要求 Basalt-RTX40 v0.3.17+**：新版引擎在 `/metrics` 中暴露 `conversation.cache_mib / cache_slots / disk_mib`（以及磁盘层 `disk_budget / disk_counted / disk_files` 等字段）；这些容量与条数字段是 v0.3.17 才新增的。插件兼容旧版 `engine.conversation_cache_mib / conversation_cache_slots`，旧版缺失字段显示「—」、不伪造 0；v0.3.12 实测快照裁剪为回归夹具保留在 `test/fixtures/`。
 - 不发送遥测，不访问配置之外的地址。
 
 ## 安装

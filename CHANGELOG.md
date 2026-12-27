@@ -4,6 +4,7 @@
 
 首次公开发布。
 
+- 完整功能要求 Basalt-RTX40 v0.3.17 或更新版本：内存热层容量 / 条数与 SSD 磁盘层容量读取新版 `/metrics` 暴露的 `conversation.cache_mib / cache_slots / disk_mib`（v0.3.17 新增字段）；兼容旧版 `engine.conversation_cache_*` 的部分读数，缺失字段显示「—」。
 - DeepSeek Harness（DSH）底栏药丸 + 260px 速览卡，监测本地 Basalt 推理服务。
 - 状态头：空闲 / 生成中 / 预填充 / 加载中 / 休眠 / 离线 / 模型未加载 / 故障红点。
 - Decode / Prefill 双速读数与实时进度；单槽与双槽并行自动适配，聚焦槽折角框展示 KV 命中率与上下文占用。
