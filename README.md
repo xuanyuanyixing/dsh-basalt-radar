@@ -9,6 +9,11 @@ DeepSeek Harness（DSH）的本地 Basalt 推理监看插件：底栏药丸常�
 - **Basalt-RTX40 v0.3.17 或更新版本**（推荐，完整功能所需）：内存热层的容量 / 条数与 SSD 磁盘层的容量来自新版引擎在 `/metrics` 中暴露的 `conversation.cache_mib`、`conversation.cache_slots`、`conversation.disk_mib`；磁盘层占用、预算与文件数读取 `conversation.disk_budget`、`disk_counted`、`disk_files` 等字段。其中 `cache_mib`、`cache_slots`、`disk_mib` 是 **v0.3.17 才新增暴露的字段**，更早的引擎拿不到完整读数，对应位置显示「—」。
 - **旧版兼容**：仍识别 v0.3.12 等旧引擎的 `engine.conversation_cache_mib / engine.conversation_cache_slots`，可回退显示部分缓存数据，缺失字段严格显示「—」、不伪造 0。要完整看到热层与磁盘层，请升级到 **Basalt-RTX40 v0.3.17+**。
 
+## DSH 兼容性
+
+- 插件已在 **DSH 0.3.0-rc.4** 上验证。`package.json` 声明 `engines.dsh: "^0.3.0-rc.4"`：接受 0.3.0-rc.4 及之后的 0.3.x 版本，不包含尚未验证的 0.4.x。
+- DSH 在安装和 profile 启动时会检查 `engines.dsh`，运行版本不在范围内会直接拒绝加载，避免旧宿主硬跑新插件导致界面异常。升级 DSH 大版本前，请先确认插件已发布对应兼容更新。
+
 ![Basalt Radar 速览卡图例](docs/guide.png)
 
 > 图中模型名与数值均为示例数据，用来指引如何读卡，不代表你的部署配置。干净样张见 [docs/screenshot.png](docs/screenshot.png)，设置页示意如下。
@@ -29,9 +34,29 @@ DeepSeek Harness（DSH）的本地 Basalt 推理监看插件：底栏药丸常�
 
 ## 安装
 
-要求：DSH 桌面端（profile 自带 `@deepseek-ai/dsh-host-webserver` 与 `@deepseek-ai/dsh-client-ui-conversation`）、Node.js ≥ 22.19、**Basalt-RTX40 v0.3.17+**（完整缓存读数所需）。
+要求：DSH `^0.3.0-rc.4`、Node.js ≥ 22.19（DSH 桌面端自带 24.x 运行时）、**Basalt-RTX40 v0.3.17+**（完整缓存读数所需）。
 
-1. 克隆或复制插件目录到 `~/.dsh/plugins/dsh-basalt-radar`。
+### 从 GitHub 安装（推荐）
+
+在 DSH 的「插件」页选择从 GitHub / URL 安装，填入：
+
+```text
+https://github.com/xuanyuanyixing/dsh-basalt-radar
+```
+
+或使用命令行（把 `desktop` 换成你实际使用的 profile 名）：
+
+```bash
+dsh plugin --profile desktop add github:xuanyuanyixing/dsh-basalt-radar
+```
+
+插件是纯 JavaScript，没有 `prepare` 或安装脚本，不需要批准构建脚本。安装后如果未自动启用，在插件页启用并重启 DSH；底栏会出现 Basalt Radar 药丸，在「插件 → Basalt Radar → 设置」中配置服务地址与密钥。
+
+### 本地开发连接（可选）
+
+如果是在本机修改插件源码，可以继续用 `link:` 把目录接入 profile：
+
+1. 把插件目录放在 `~/.dsh/plugins/dsh-basalt-radar`。
 2. 在 DSH profile（如 `~/.dsh/profiles/desktop/package.json`）中登记链接依赖并加入 bundle 列表：
 
    ```json
@@ -41,14 +66,13 @@ DeepSeek Harness（DSH）的本地 Basalt 推理监看插件：底栏药丸常�
      },
      "dsh": {
        "profile": {
-         "bundles": ["dsh-strata-radar", "dsh-basalt-radar"]
+         "bundles": ["dsh-basalt-radar"]
        }
      }
    }
    ```
 
-   让 profile 的 `node_modules/dsh-basalt-radar` 指向该目录（junction / symlink）。
-3. 重启 DSH，底栏会出现 Basalt Radar 药丸；在「插件 → Basalt Radar → 设置」或 profile 的 `cordis.patch.yml` 中配置服务地址与密钥。
+   让 profile 的 `node_modules/dsh-basalt-radar` 指向该目录（junction / symlink），然后重启 DSH。
 
 默认插入配置（`cordis.patch.yml`）：
 
@@ -133,7 +157,7 @@ npm test
 
 ## English
 
-Basalt Radar is a DeepSeek Harness plugin that watches local Basalt inference servers from the composer. **Full cache-capacity and slot readings require Basalt-RTX40 v0.3.17+**, which exposes `conversation.cache_mib`, `conversation.cache_slots` and `conversation.disk_mib` in `/metrics`; older engines fall back to partial `engine.conversation_cache_*` data and missing fields show an em dash rather than a fake zero. A compact dock pill shows engine state and Decode speed; hover or pin it to open a 260px card with Decode / Prefill speeds, slot tabs with focused KV and context readings, RAM / SSD conversation-cache usage, and cumulative SSD write / restore / eviction records. Multiple servers (for example one model per port) can be configured on a usability-first "Monitored services" settings page: a sticky save bar, service cards with active badge and "Set current", explicit API-key modify / show / clear, per-row connection tests, folded env-var fallback, poll presets with blocking validation, remove confirmation with undo toast, and double-theme semantic tokens. The pill stays one compact control with a small target cycler and stays in sync with the settings page. The host probes every `/health` in parallel and fetches the rich endpoints only for the selected target; pinning a target to an offline server shows it offline instead of silently switching. Pinning enables in-window drag with saved position and double-click reset. The card is currently limited to the DSH window; out-of-window always-on-top floating requires host support or a separate companion window. See [docs/DETAIL.md](docs/DETAIL.md) for details.
+Basalt Radar is a DeepSeek Harness plugin that watches local Basalt inference servers from the composer. **Requires DSH `^0.3.0-rc.4`** (tested on DSH 0.3.0-rc.4; DSH 0.4.x is not yet validated and is rejected by `engines.dsh`), **Node.js ≥ 22.19**, and **Basalt-RTX40 v0.3.17+ for full cache-capacity and slot readings**. The engine exposes `conversation.cache_mib`, `conversation.cache_slots` and `conversation.disk_mib` in `/metrics`; older engines fall back to partial `engine.conversation_cache_*` data and missing fields show an em dash rather than a fake zero. Install from the DSH Plugins page with the GitHub / URL `https://github.com/xuanyuanyixing/dsh-basalt-radar`, or run `dsh plugin --profile desktop add github:xuanyuanyixing/dsh-basalt-radar`; the plugin ships plain JavaScript and has no build step to approve. A compact dock pill shows engine state and Decode speed; hover or pin it to open a 260px card with Decode / Prefill speeds, slot tabs with focused KV and context readings, RAM / SSD conversation-cache usage, and cumulative SSD write / restore / eviction records. Multiple servers (for example one model per port) can be configured on a usability-first "Monitored services" settings page: a sticky save bar, service cards with active badge and "Set current", explicit API-key modify / show / clear, per-row connection tests, folded env-var fallback, poll presets with blocking validation, remove confirmation with undo toast, and double-theme semantic tokens. The pill stays one compact control with a small target cycler and stays in sync with the settings page. The host probes every `/health` in parallel and fetches the rich endpoints only for the selected target; pinning a target to an offline server shows it offline instead of silently switching. Pinning enables in-window drag with saved position and double-click reset. The card is currently limited to the DSH window; out-of-window always-on-top floating requires host support or a separate companion window. See [docs/DETAIL.md](docs/DETAIL.md) for details.
 
 ## License
 

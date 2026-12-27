@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 — 2026-12-27
+
+发布规范与兼容性修正。
+
+- 对齐 DSH 插件清单规范：`engines.dsh` 改为 `^0.3.0-rc.4`（已在本机 DSH 0.3.0-rc.4 验证），宿主 peer 依赖同步为 `^0.3.0-rc.4`，并补充 `dsh.manifestVersion: 1`。
+- 移除 `private: true`，补齐 `repository / homepage / bugs / author` 与 `./package.json` 导出，便于从 GitHub 安装以及被 DSH 插件索引收录。
+- README 改为优先说明从 DSH 插件页或 `dsh plugin --profile desktop add github:xuanyuanyixing/dsh-basalt-radar` 安装，并补充 DSH 版本兼容范围。
+
 ## 0.1.0 — 2026-12-27
 
 首次公开发布。
