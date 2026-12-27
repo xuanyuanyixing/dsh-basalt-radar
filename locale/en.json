@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Basalt Radar",
+    "description": "Watches one or more local Basalt inference servers from the composer: state, Decode / Prefill speeds, focused slot, KV / context and RAM / SSD conversation cache at a glance. Multi-target pills switch in place; the usability-first monitor-services settings page offers active-target selection, explicit key modify / clear, per-row probes, remove confirmation with undo and blocking validation.",
+    "detail": "docs/DETAIL.md"
+  }
+}

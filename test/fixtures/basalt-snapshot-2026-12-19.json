@@ -1,0 +1,48 @@
+{
+  "captured": "2026-12-19T04:53:43",
+  "health": {
+    "status": "ok",
+    "max_context": 524288,
+    "model": "Example-Model-30B",
+    "images": true,
+    "api_key": true,
+    "loaded": true,
+    "loading": false,
+    "service": "basalt",
+    "percent": null,
+    "swap": null
+  },
+  "metrics": {
+    "engine": {
+      "model": "Example-Model-30B",
+      "max_context": 524288,
+      "version": "Basalt-RTX40-v0.3.12",
+      "batch_slots": 2,
+      "conversation_cache_mib": 0,
+      "conversation_cache_slots": 4
+    },
+    "live": {
+      "state": "idle",
+      "queued": 0,
+      "slots": { "total": 2, "active": 0, "queue_depth": 0 },
+      "queue": [],
+      "prompt_tokens": null,
+      "generated": null,
+      "elapsed_s": null,
+      "tok_s": null,
+      "phase": null,
+      "prefill_tok_s_mean": null
+    },
+    "totals": {
+      "requests": 2372,
+      "prompt": 376633533,
+      "reused": 333743265
+    },
+    "conversation": {
+      "parked": 2,
+      "bytes": 3628969636,
+      "evictions": 47,
+      "refused": 0
+    }
+  }
+}

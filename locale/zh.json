@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Basalt Radar",
+    "description": "在消息框旁监测一个或多个本地 Basalt 推理服务：状态、Decode / Prefill 速度、聚焦槽位、KV / 上下文与内存热层 / SSD 会话缓存；药丸多服务可切换，设置页为易用性优先的监测服务表单，支持设为当前、密钥修改与清除、测试连接、移除确认和撤销，以及悬停展开、点击钉住与窗口内拖动。",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,18 @@
+# dsh-basalt-radar bundle patch: inserts Basalt Radar into a profile layer stack.
+# `targets` lists one or more Basalt servers (one model per port needs one target
+# each). Existing single-service profiles that still set only url/apiKey/apiKeyEnv
+# keep working and are migrated to a single `basalt` target when saved once.
+- insert:
+    - id: basalt-radar
+      name: 'dsh-basalt-radar'
+      config:
+        targets:
+          - id: basalt
+            name: basalt
+            url: 'http://127.0.0.1:8088'
+            apiKey: ''
+            apiKeyEnv: 'BASALT_API_KEY'
+        url: ''
+        apiKey: ''
+        apiKeyEnv: 'BASALT_API_KEY'
+        pollMs: 1000
