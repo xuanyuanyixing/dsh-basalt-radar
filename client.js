@@ -87,7 +87,7 @@ font-family:inherit}
 .bras-ssub{font-size:8.5px;color:var(--bras-text-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bras-pbar-row{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:4px}
 .bras-pbar{height:4px;border-radius:999px;background:var(--bras-track);overflow:hidden;flex:1;max-width:76px}
-.bras-pbar i{display:block;height:100%;border-radius:999px;background:var(--bras-accent);transition:width 300ms cubic-bezier(.25,.8,.25,1)}
+.bras-pbar i{display:block;height:100%;border-radius:999px;background:var(--bras-accent)}
 .bras-ppct{font-size:9px;font-weight:600;flex:none}
 
 .bras-quiet{font-size:11.5px;font-weight:650;line-height:1.5;letter-spacing:-.005em;margin:0 0 5px;color:var(--bras-text);white-space:normal}
@@ -399,6 +399,15 @@ font-family:inherit}
                 return '—';
             return Math.round(v).toLocaleString('en-US');
         }
+        function fmtTokK(v) {
+            if (v === null || v === undefined || !Number.isFinite(v))
+                return '—';
+            const n = Math.max(0, v);
+            if (n < 1000)
+                return `${Math.round(n)}`;
+            const k = Math.round((n / 1000) * 10) / 10;
+            return `${Number.isInteger(k) ? k : k.toFixed(1)}K`;
+        }
         function fmtPct(v) {
             if (v === null || v === undefined || !Number.isFinite(v))
                 return '—';
@@ -627,7 +636,11 @@ font-family:inherit}
                 decSub = parts.join(' · ');
             }
 
-            const preValue = reading ? d.speeds?.prefillNow : d.speeds?.prefillLast;
+            const livePrefillRate = reading && view.focusSlot && d.prefillRates
+                ? d.prefillRates[view.focusSlot.id] : null;
+            const preValue = reading
+                ? (isNum(livePrefillRate) ? livePrefillRate : d.speeds?.prefillNow)
+                : d.speeds?.prefillLast;
             const preText = fmtInt(preValue);
             const prePct = reading && isNum(view.prefillPct) ? clampPct(view.prefillPct) : null;
             const preSub = !reading && isNum(d.speeds?.prefillBest) ? `最佳 ${fmtInt(d.speeds.prefillBest)}` : '';
@@ -731,15 +744,16 @@ font-family:inherit}
                 const pct = safePct(focusSlot.ctx_used, focusSlot.n_ctx ?? d.engine?.maxContext);
                 const pool = isNum(d.kv?.pool) ? fmtPct(d.kv.pool) : '—';
                 const label = d.state === 'idle' ? '停泊' : '当前';
+                const ctxValue = isNum(focusSlot.ctx_used) ? fmtTokK(focusSlot.ctx_used) : null;
                 if (pct !== null) {
                     ctxWidth = pct;
                     ctxNode = [
-                        h('b', { key: 'b' }, fmtPct(pct)), h('i', { key: 'i' }, label),
+                        h('b', { key: 'b' }, ctxValue ?? '—'), h('i', { key: 'i' }, label),
                         ` · KV 池 ${pool}`,
                     ];
                 }
                 else {
-                    ctxNode = [h('b', { key: 'b' }, '—'), ` · KV 池 ${pool}`];
+                    ctxNode = [h('b', { key: 'b' }, ctxValue ?? '—'), ` · KV 池 ${pool}`];
                 }
             }
 
@@ -831,6 +845,7 @@ font-family:inherit}
             const lastGoodRef = useRef(null);
             const failCountRef = useRef(0);
             const prevEventRef = useRef(null);
+            const prefillSamplesRef = useRef({});
             const eventTimerRef = useRef(null);
             const flashTimerRef = useRef(null);
             const flashSeqRef = useRef(0);
@@ -899,6 +914,7 @@ font-family:inherit}
             useEffect(() => {
                 lastGoodRef.current = null;
                 prevEventRef.current = null;
+                prefillSamplesRef.current = {};
                 setEvent(null);
                 let stopped = false;
                 let timer = null;
@@ -906,9 +922,34 @@ font-family:inherit}
                 const schedule = (ms) => {
                     if (stopped)
                         return;
-                    timer = window.setTimeout(tick, Math.max(500, Math.min(10000, ms || 1000)));
+                    timer = window.setTimeout(tick, Math.max(50, Math.min(10000, ms || 1000)));
+                };
+                const annotatePrefillRates = (data) => {
+                    if (!data || typeof data !== 'object')
+                        return;
+                    const now = isNum(data?.fetchedAt) ? data.fetchedAt : Date.now();
+                    const rates = {};
+                    const next = {};
+                    if (data?.state === 'reading' && Array.isArray(data.slots)) {
+                        for (const slot of data.slots) {
+                            if (!slot || slot.state !== 'prefill' || !isNum(slot.prefill_done))
+                                continue;
+                            const key = `${data.targetId || ''}|${slot.id}|${slot.started ?? ''}`;
+                            const prev = prefillSamplesRef.current[key];
+                            if (prev) {
+                                const dt = (now - prev.at) / 1000;
+                                const delta = slot.prefill_done - prev.done;
+                                if (dt >= 0.2 && dt <= 10 && delta > 0)
+                                    rates[slot.id] = delta / dt;
+                            }
+                            next[key] = { at: now, done: slot.prefill_done };
+                        }
+                    }
+                    data.prefillRates = rates;
+                    prefillSamplesRef.current = next;
                 };
                 const tick = async () => {
+                    const startedAt = Date.now();
                     try {
                         const response = await fetch(`/basalt/radar${query}`, { cache: 'no-store' });
                         if (!response.ok)
@@ -924,17 +965,19 @@ font-family:inherit}
                             return;
                         }
                         failCountRef.current = 0;
+                        annotatePrefillRates(data);
+                        const wait = (isNum(data?.pollMs) ? data.pollMs : 1000) - (Date.now() - startedAt);
                         if (data && data.reachable) {
                             lastGoodRef.current = data;
                             setPayload(data);
-                            schedule(data.pollMs);
+                            schedule(wait);
                         }
                         else {
                             setPayload(data ?? {
                                 ok: false, reachable: false, state: 'offline', offline: { mode: 'unreachable' },
                                 fetchedAt: Date.now(), error: '空响应',
                             });
-                            schedule(data?.pollMs);
+                            schedule(wait);
                         }
                     }
                     catch (error) {
@@ -947,7 +990,7 @@ font-family:inherit}
                                 fetchedAt: Date.now(), error: error instanceof Error ? error.message : String(error),
                             });
                         }
-                        schedule(1000);
+                        schedule(1000 - (Date.now() - startedAt));
                     }
                 };
                 tick();
